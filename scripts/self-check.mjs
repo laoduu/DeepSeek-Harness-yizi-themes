@@ -213,7 +213,8 @@ check('parse tolerates a partial document (themes only)', () => {
   }))
   assert(parsed.ok, 'should still parse')
   assertEqual(parsed.result.themes.length, 1, 'theme count')
-  assertEqual(parsed.result.brand.wordmark, 'DEEPSEEK', 'brand defaults filled in')
+  assertEqual(parsed.result.brand.wordmark, '', 'brand defaults filled in')
+  assertEqual(parsed.result.brand.wordmarkBadge, '', 'brand badge defaults filled in')
 })
 
 check('parse drops unusable theme entries with a warning', () => {

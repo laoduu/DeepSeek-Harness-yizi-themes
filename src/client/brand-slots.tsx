@@ -12,13 +12,12 @@
  * user edits the brand in the settings row.
  *
  * Because a registered single slot OCCUPIES its seat (rendering null does not
- * fall through to the shell's fallback), the sidebar mark occupant renders the
- * fish itself when no custom logo is set — preserving the exact default — and
- * the name occupant always renders the wordmark + badge (the plugin's default
- * brand, restoring the pre-rc.8 official look that the standard build replaces
- * with a dev placeholder). The HERO seat is the exception: it is registered
- * only while a custom logo exists, so the official hover-animated fish keeps
- * its seat otherwise.
+ * fall through to the shell's fallback), every seat is claimed CONDITIONALLY:
+ * `sidebar.brand.mark` only while a custom logo is set, `sidebar.brand.name`
+ * only while a custom wordmark or badge is set, and the hero mark only while a
+ * custom logo is set. An uncustomized brand leaves all three seats to the
+ * product brand plugin (`@yizi/dsh-yizi-brand`) or the host fallbacks, so the
+ * plugin overrides the product brand only when the user explicitly sets one.
  */
 import React, { useSyncExternalStore } from 'react'
 import { brandStore, markModernBrandPath } from './brand-store.ts'
@@ -188,34 +187,54 @@ export function registerBrandSlots(slots: BrandSlots): () => void {
     }
   }
   const disposers: Array<() => void> = []
+  /**
+   * Conditionally claim one seat: registered only while `active(value)` holds,
+   * released otherwise, so an uncustomized brand leaves the seat to the
+   * product brand plugin (`@yizi/dsh-yizi-brand`) or the host fallback. The
+   * HERO seat has always worked this way; the sidebar seats now follow the
+   * same policy (an occupied single seat renders its occupant and never falls
+   * through to the shell fallback).
+   */
+  const claimWhile = (
+    name: string,
+    component: unknown,
+    read: () => string,
+    subscribe: (listener: () => void) => () => void,
+  ): (() => void) => {
+    let disposeSeat: (() => void) | null = null
+    const sync = (): void => {
+      if (read() !== '') {
+        if (disposeSeat === null) disposeSeat = claim(name, component)
+      } else if (disposeSeat !== null) {
+        disposeSeat()
+        disposeSeat = null
+      }
+    }
+    sync()
+    const unsubscribe = subscribe(() => sync())
+    return () => {
+      unsubscribe()
+      disposeSeat?.()
+      disposeSeat = null
+    }
+  }
   disposers.push(slots.inject('sidebar.brand.mark', () => {
     activate()
-    return claim('sidebar.brand.mark', YiziBrandMark)
+    return claimWhile('sidebar.brand.mark', YiziBrandMark,
+      () => brandStore.getSnapshot().logo, brandStore.subscribe)
   }))
   disposers.push(slots.inject('sidebar.brand.name', () => {
     activate()
-    return claim('sidebar.brand.name', YiziBrandName)
+    return claimWhile('sidebar.brand.name', YiziBrandName,
+      () => {
+        const snapshot = brandStore.getSnapshot()
+        return snapshot.wordmark === '' && snapshot.wordmarkBadge === '' ? '' : 'customized'
+      }, brandStore.subscribe)
   }))
   disposers.push(slots.inject('conversation.hero.brand.mark', () => {
     activate()
-    let disposeHero: (() => void) | null = null
-    const syncHero = (logo: string): void => {
-      if (logo !== '') {
-        if (disposeHero === null) {
-          disposeHero = claim('conversation.hero.brand.mark', YiziHeroMark)
-        }
-      } else if (disposeHero !== null) {
-        disposeHero()
-        disposeHero = null
-      }
-    }
-    syncHero(brandStore.getSnapshot().logo)
-    const unsubscribe = brandStore.subscribe(() => syncHero(brandStore.getSnapshot().logo))
-    return () => {
-      unsubscribe()
-      disposeHero?.()
-      disposeHero = null
-    }
+    return claimWhile('conversation.hero.brand.mark', YiziHeroMark,
+      () => brandStore.getSnapshot().logo, brandStore.subscribe)
   }))
   return () => {
     for (const dispose of disposers) dispose()

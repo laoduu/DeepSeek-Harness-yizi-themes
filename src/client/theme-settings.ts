@@ -33,12 +33,13 @@ export function clampBrandScale(value: unknown): number {
 
 /** Custom brand display configuration. */
 export interface CustomBrandConfig {
-  /** Custom logo SVG markup (raw `<svg>…</svg>` or a data URI); empty uses the built-in fish.
+  /** Custom logo SVG markup (raw `<svg>…</svg>` or a data URI); empty leaves
+   * the seat to the product brand (yizi-brand) or the host fallback.
    * Also used as the new-session hero icon. */
   logo: string
-  /** Brand wordmark text (default "DEEPSEEK"). */
+  /** Brand wordmark text; empty leaves the name seat to the product brand. */
   wordmark: string
-  /** Badge text riding the wordmark plate (default "HARNESS"). */
+  /** Badge text riding the wordmark plate; empty renders no badge. */
   wordmarkBadge: string
   /** New-session hero headline text (default "探索未至之境"). */
   headline: string
@@ -61,11 +62,11 @@ export interface CustomBrandConfig {
   }
 }
 
-/** Default custom brand config (empty = built-in defaults apply). */
+/** Default custom brand config (empty = the product brand / host defaults apply). */
 export const DEFAULT_CUSTOM_BRAND: CustomBrandConfig = {
   logo: '',
-  wordmark: 'DEEPSEEK',
-  wordmarkBadge: 'HARNESS',
+  wordmark: '',
+  wordmarkBadge: '',
   headline: '探索未至之境',
   scale: 1,
   mappings: {

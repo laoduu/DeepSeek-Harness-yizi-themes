@@ -25,6 +25,7 @@ A standard **Cordis plugin**: install with `dsh plugin` — no Harness source ch
 - ✅ **Works on stock Harness out of the box**: style themes are implemented by the plugin itself (persistence + `body.theme-<id>` application) — no core patch needed
 - 🧩 **Upgrade-proof (official slots)**: branding (top-left logo / wordmark / badge / new-session headline) renders through Harness's official brand slots (`sidebar.brand.mark` / `sidebar.brand.name` / `conversation.hero.brand.mark`), registered at a lower `priority` so it coexists with — and wins over — the stock official brand plugin; cores without the slots fall back to the old viewBox injection path automatically
 - 🧱 **Current-generation support (0.5.2)**: targets the `dsh-client-store` / `configForms` generation (Harness ≥ `v0.1.2-alpha.1`, including the `0.2.0-rc.2` / `0.2.1-rc.2` / `0.2.1-rc.3` desktop apps); custom branding persists in browser-local storage (`localStorage`) and needs no Harness settings transport
+- 🆕 **Verified on 0.3.0-rc.4 (0.5.9)**: installed and loaded on the desktop app `0.3.0-rc.4` — plugin row active, settings section and nav icon registered, brand slots correctly left to the host/product brand when empty. `engines.dsh: >=0.1.2-alpha.1` covers this version. See the [compatibility note](docs/COMPAT-0.3.0-rc.4.md)
 - 🎚️ **Orthogonal dimensions**: color mode (light/dark/system) and style theme are fully independent
 - 🖌️ **Custom branding**: top-left logo / wordmark / badge / new-session headline, all following the **theme color and light/dark mode automatically**
 - 📐 **Adjustable brand size** (0.5.4): one overall scale (75%–200%) for the top-left logo, wordmark and badge (Settings → **Appearance** → Custom → Brand size), applied live — no restart needed
@@ -249,14 +250,17 @@ Old bug — upgrade to 0.2.2+.
 
 **Q: DeepSeek Harness Desktop won't start after installing the plugin?**
 Versions ≤ 0.4.0 still `require`d `@deepseek-ai/dsh-client-runtime/client`, and that package was **deleted** in the `dsh-client-store` generation. The desktop web bootstrap is all-or-nothing — one entry failing to activate aborts the whole client boot — so the app blank-screens. 0.5.0 moves to the current platform module (`@deepseek-ai/dsh-client-store`) and adapts to the narrowed `ui-theme` schema.
-If it is already broken and the UI won't open: run `dsh plugin --profile desktop remove dsh-yizi-themes` from a terminal (no GUI needed), fully quit and restart the desktop app, then install the latest release (0.5.6).
+If it is already broken and the UI won't open: run `dsh plugin --profile desktop remove dsh-yizi-themes` from a terminal (no GUI needed), fully quit and restart the desktop app, then install the current release (0.5.8) or a local 0.5.9 build.
 Since 0.5.6 the plugin can no longer fail the boot at all: every apply stage is isolated and every slot registration is idempotent, so a second load (hot reload, composition reload) is harmless. A `web boot: 1 entry did not activate` / `dsh-yizi-themes: failed` line therefore means a build older than 0.5.6 — `remove` and reinstall.
 
 **Q: It starts but the whole UI is unstyled / controls are deformed / themes do nothing?**
 Fixed in 0.5.6: an undeclared variable in the dark palette derivation made the entire stylesheet fail to emit (preset themes, row layout and brand rules all vanished). Make sure you are on 0.5.6+; if it still happens, check `dsh-yizi-themes:bootlog` in localStorage (F12 → Application → Local Storage) — the `FAIL:` line names the stage.
 
 **Q: Does it work on stock Harness (official source / npm-published rc.5)?**
-0.5.x targets the `dsh-client-store` generation (Harness ≥ `v0.1.2-alpha.1`, including the `0.2.0-rc.2` / `0.2.1-rc.2` desktop apps); older rc.5 / rc.8 cores should use 0.3.x. Style themes have always been implemented by the plugin itself (`localStorage` + `body.theme-<id>`), so no core patch is needed; light/dark still goes through the core `ctx.theme`.
+0.5.x targets the `dsh-client-store` generation (Harness ≥ `v0.1.2-alpha.1`, including the `0.2.0-rc.2` / `0.2.1-rc.2` / `0.2.2-rc.1` / `0.3.0-rc.4` desktop apps); older rc.5 / rc.8 cores should use 0.3.x. Style themes have always been implemented by the plugin itself (`localStorage` + `body.theme-<id>`), so no core patch is needed; light/dark still goes through the core `ctx.theme`.
+
+**Q: Does it work on Harness 0.3.0-rc.4?**
+Yes. 0.5.9 was installed and loaded on the desktop app `0.3.0-rc.4` — plugin row active, settings section/icon registered, and brand slots falling back as intended. This is a **live verification**, not a line-by-line source audit; see the [compatibility note](docs/COMPAT-0.3.0-rc.4.md). Restart the desktop app if the UI does not refresh.
 
 **Q: Console reports `single slot "sidebar.brand.mark" already has a registration at priority 0`?**
 Older builds registered the brand slots at the default priority 0, colliding with the stock official brand plugin (`dsh-client-ui-brand-official`) — a single slot rejects a second occupant at the same priority (the "registered by X" in the message names the **existing** occupant). Since 0.5.0 the plugin registers at `priority: -100`; a single slot renders its lowest-priority occupant, so both coexist and the plugin's branding wins.
@@ -265,7 +269,7 @@ Older builds registered the brand slots at the default priority 0, colliding wit
 Adapted since 0.3.x (starting 0.3.0). rc.8 replaced the sidebar's single `BrandWordmark` (`viewBox="0 0 182 24"`) with official brand slots (`sidebar.brand.mark` / `sidebar.brand.name` / `conversation.hero.brand.mark`). The plugin registers those slots to render the custom logo / wordmark / badge / new-session headline — the slots are the official extension surface, so **future Harness upgrades keep working as long as the slot contract survives**; cores without the slots fall back to the old viewBox injection path automatically. If a same-version reinstall is ignored ("Already up to date"), `remove` then `add`.
 
 **Q: After upgrading Harness to v0.1.2-alpha.1 the plugin fails with `dsh-client-runtime` missed the module table?**
-New Harness builds removed the `@deepseek-ai/dsh-client-runtime` package, which the old plugin (0.3.x) still references — hence the load failure. **Upgrade to 0.4.0 or later (latest is 0.5.6)** (migrated to `@deepseek-ai/dsh-client-store` / `@deepseek-ai/cordis`). If you have 0.3.x installed, `remove` first, then `add` the latest release, fully restart `dsh web` (Ctrl+C) and hard-refresh the browser (Ctrl+Shift+R).
+New Harness builds removed the `@deepseek-ai/dsh-client-runtime` package, which the old plugin (0.3.x) still references — hence the load failure. **Upgrade to 0.4.0 or later (current release 0.5.8 / local 0.5.9 build)** (migrated to `@deepseek-ai/dsh-client-store` / `@deepseek-ai/cordis`). If you have 0.3.x installed, `remove` first, then `add` the latest release, fully restart `dsh web` (Ctrl+C) and hard-refresh the browser (Ctrl+Shift+R).
 
 **Q: Want an agent to install it for you?**
 Hand the [Agent install guide](docs/AGENT-SKILL.md) to the agent.
@@ -287,6 +291,7 @@ Pull requests welcome:
 - [Changelog](CHANGELOG.md)
 - [Development log](docs/DEVLOG.md)
 - [Compatibility audit: Harness 0.2.2-rc.1](docs/COMPAT-0.2.2-rc.1.md)
+- [Compatibility note: Harness 0.3.0-rc.4 (live verification)](docs/COMPAT-0.3.0-rc.4.md)
 - [Agent install guide](docs/AGENT-SKILL.md)
 
 ---

@@ -12,6 +12,12 @@
 
 - **桌面版 Harness `0.3.0-rc.4`**：0.5.9 已在该版本上实际安装并验证——插件行激活、独立设置分区与导航图标注册成功、品牌槽位留空时回落到宿主/产品品牌；`engines.dsh: >=0.1.2-alpha.1` 覆盖该版本。这是**实测验证**，不是逐项源码审计，详见 [兼容说明](docs/COMPAT-0.3.0-rc.4.md)。
 
+### 发布与分发（2026-12-30）
+
+- **发布到 npm**：`dsh-yizi-themes@0.5.9` 已上架 npmjs。安装命令 `dsh plugin --profile <desktop|web> add dsh-yizi-themes@0.5.9`；profile 保存的是注册表 spec，DSH 插件页可**在线检查更新并升级**以后的版本。已在桌面版 Harness `0.4.0-rc.2` 上实测安装与升级来源切换正常。
+- **插件展示元数据**：新增 `icon.svg`（深海蓝鲸鱼 + 五色主题弧，36×36 透明背景）与 `locale/en.json` / `locale/zh.json`（标题 `Yizi Themes` / `Yizi主题` 及描述）；`package.json` 新增 `icon` 字段、`./locale/*.json` 与 `./icon` 导出，`files` 补 `icon.svg`、`locale/*.json`、`assets`（修复 README 截图在 npm 包中缺失）。
+- **发布脚本兼容**：`prepare.mjs` 在找不到带 `tsdown` 的 Harness 检出时不再直接失败清空 `dist/`，改为校验已有 `dist` 后告警保留；仍缺失才报错。清理 `devDependencies` 里的 `workspace:^` 条目，避免发布清单携带 workspace 协议。
+
 ---
 
 ## 0.5.8 — 2026-11-06

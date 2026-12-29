@@ -48,7 +48,17 @@ DeepSeek Harness 有两种形态，**一台电脑上可以同时存在、同时�
 
 ## 2. 获取插件
 
-**默认方式：直接下载发布包 tgz（无需源码、无需构建）**
+**默认方式：从 npm 安装（支持在线升级）**
+
+包已发布到 npmjs：`dsh-yizi-themes`。当前版本 **0.5.9**，直接让 CLI 安装到目标 profile：
+
+```bash
+dsh plugin --profile <desktop|web> add dsh-yizi-themes@0.5.9
+```
+
+通过 npm 安装后，profile 里保存的是注册表 spec（`dsh-yizi-themes@0.5.9`），DSH 插件页会显示「检查更新/更新」入口，可以直接在线升级到以后发布的新版本；发布新版只需在插件仓库里递增版本号并 `npm publish`。
+
+**备选：下载 GitHub Release 的 tgz（离线/无法访问 npm 时）**
 
 当前版本 **v0.5.9** 的准确下载地址：
 
@@ -56,7 +66,7 @@ DeepSeek Harness 有两种形态，**一台电脑上可以同时存在、同时�
 curl -L -o dsh-yizi-themes-0.5.9.tgz https://github.com/laoduu/DeepSeek-Harness-yizi-themes/releases/download/v0.5.9/dsh-yizi-themes-0.5.9.tgz
 ```
 
-> ⚠️ **别凭记忆写版本号**：给用户的下载地址必须是 `v0.5.9`（本文件与 Release 同步）。如果用户要求更新版本，先去 Releases 页面确认最新 tag，再按第 63 行的固定 URL 格式拼出地址。
+> ⚠️ **别凭记忆写版本号**：给用户的下载地址必须是 `v0.5.9`（本文件与 Release 同步）。如果用户要求更新版本，先去 npm / Releases 页面确认最新版本或 tag，再按第 73 行的固定 URL 格式拼出地址。
 
 > **版本匹配**：0.5.x 面向 `dsh-client-store` / `configForms` 一代（Harness ≥ `v0.1.2-alpha.1`，含 `0.2.0-rc.2` / `0.2.1-rc.2` / `0.2.2-rc.1` / `0.3.0-rc.4` 桌面版）。**0.5.9 已在桌面版 `0.3.0-rc.4` 上实测安装与加载**（插件行激活、设置分区/图标注册、品牌槽位留空回落均正常），详见 [兼容说明](COMPAT-0.3.0-rc.4.md)。若用户的 Harness 更老（客户端运行时仍为 `@deepseek-ai/dsh-client-runtime`，例如 rc.5 / rc.8），请改用 **0.3.x**。若用户报 `dsh-client-runtime missed the module table`，说明 Harness 是新版而插件是旧版，装最新版（≥ 0.4.0）即可。
 新版本请在 [Releases 页面](https://github.com/laoduu/DeepSeek-Harness-yizi-themes/releases) 获取，URL 格式固定为：
@@ -68,7 +78,13 @@ curl -L -o dsh-yizi-themes-0.5.9.tgz https://github.com/laoduu/DeepSeek-Harness-
 
 ## 3. 安装到目标 profile
 
-用 `dsh` CLI（PATH 上的 `dsh` 即可，它按 profile 名操作同一个 `$DSH_HOME`）：
+用 `dsh` CLI（PATH 上的 `dsh` 即可，它按 profile 名操作同一个 `$DSH_HOME`）。优先从 npm 安装：
+
+```bash
+dsh plugin --profile <desktop|web> add dsh-yizi-themes@<version>
+```
+
+离线/使用发布包时：
 
 ```bash
 dsh plugin --profile <desktop|web> add /path/to/dsh-yizi-themes-<version>.tgz
@@ -83,17 +99,23 @@ CLI 会：往该 profile 加依赖 → pnpm 安装 → 把声明了 `dsh.bundle`
 
 ---
 
-## 4. 更新已有安装（关键陷阱）
+## 4. 更新已有安装
 
-**同版本 tgz 内容变了再 `add` 是无效的** —— pnpm 报 `Already up to date`，`node_modules` 里还是旧代码。
+- **从 npm 安装的**：DSH 插件页可在线检查并升级到新版本（`update: 'registry'`）；也可用 CLI 直接安装新版本：
 
-- 版本号变了（如 0.2.3 → 0.2.4）：直接 `add` 即可；
-- 版本号没变：必须**先 remove 再 add**：
+  ```bash
+  dsh plugin --profile <desktop|web> add dsh-yizi-themes@<newer-version>
+  ```
 
-```bash
-dsh plugin --profile <desktop|web> remove dsh-yizi-themes
-dsh plugin --profile <desktop|web> add  /path/to/dsh-yizi-themes-<version>.tgz
-```
+- **从 tgz 安装的**：**同版本 tgz 内容变了再 `add` 是无效的** —— pnpm 报 `Already up to date`，`node_modules` 里还是旧代码。
+
+  - 版本号变了（如 0.2.3 → 0.2.4）：直接 `add` 即可；
+  - 版本号没变：必须**先 remove 再 add**：
+
+  ```bash
+  dsh plugin --profile <desktop|web> remove dsh-yizi-themes
+  dsh plugin --profile <desktop|web> add  /path/to/dsh-yizi-themes-<version>.tgz
+  ```
 
 ---
 

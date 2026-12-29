@@ -4,6 +4,7 @@
   "description": "YiziMarkdown theme pack for DeepSeek Harness — 19 style themes, Theme Studio custom themes, custom brand, WCAG contrast checks and config transfer.",
   "type": "module",
   "main": "dist/index.js",
+  "icon": "./icon.svg",
   "exports": {
     ".": {
       "default": "./dist/index.js"
@@ -11,6 +12,8 @@
     "./client": {
       "default": "./dist/client.js"
     },
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
     "./package.json": "./package.json"
   },
   "engines": {
@@ -32,6 +35,9 @@
   "files": [
     "dist",
     "cordis.patch.yml",
+    "icon.svg",
+    "locale/*.json",
+    "assets",
     "README.md",
     "README.zh.md",
     "CHANGELOG.md",
@@ -91,13 +97,6 @@
     }
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:^",
-    "@deepseek-ai/dsh-client-store": "workspace:^",
-    "@deepseek-ai/dsh-client-ui-primitives": "workspace:^",
-    "@deepseek-ai/dsh-client-ui-settings": "workspace:^",
-    "@deepseek-ai/dsh-client-ui-slots": "workspace:^",
-    "@deepseek-ai/dsh-client-ui-theme": "workspace:^",
-    "@deepseek-ai/dsh-settings": "workspace:^",
     "clsx": "^2.0.0",
     "react": "^18.2.0",
     "typescript": "^6.0.3"

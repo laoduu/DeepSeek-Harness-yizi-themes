@@ -75,7 +75,23 @@ A standard **Cordis plugin**: install with `dsh plugin` — no Harness source ch
 > **Prerequisite**: Harness **≥ v0.1.2-alpha.1** (the `dsh-client-store` generation, including the 0.2.0-rc.2 / 0.2.1-rc.2 / 0.2.1-rc.3 desktop apps).
 > For older rc.5 / rc.8 cores (client runtime still `@deepseek-ai/dsh-client-runtime`), use the 0.3.x line.
 
-### Option 1: Download the tgz from GitHub Releases (recommended)
+### Option 1: Install from npm (recommended)
+
+Published on [npm](https://www.npmjs.com/package/dsh-yizi-themes) as `dsh-yizi-themes`. Install it into the profile you use:
+
+```bash
+dsh plugin --profile web add dsh-yizi-themes@0.5.9
+```
+
+> 💡 **DSH Desktop App users**: use `--profile desktop` instead — the desktop app
+> and the web profile are separate profiles (`$DSH_HOME/profiles/<desktop|web>`),
+> plugin installs do not cross over.
+
+Then restart `dsh web` (or fully quit and reopen the desktop app). Once installed
+from npm, newer versions can be checked and installed from DSH's **Plugins** page —
+no need to download tarballs by hand (see below).
+
+### Option 2: Download the tgz from GitHub Releases
 
 1. Download `dsh-yizi-themes-0.5.9.tgz` — from the [Releases page](https://github.com/laoduu/DeepSeek-Harness-yizi-themes/releases), or straight from the CLI:
 
@@ -87,8 +103,7 @@ curl -L -o dsh-yizi-themes-0.5.9.tgz https://github.com/laoduu/DeepSeek-Harness-
 3. Install:
 
 ```bash
-cd <your deepseek-harness path>
-pnpm dsh plugin --profile web add /path/to/dsh-yizi-themes-0.5.9.tgz
+dsh plugin --profile web add /path/to/dsh-yizi-themes-0.5.9.tgz
 ```
 
 > 💡 **DSH Desktop App users**: use `--profile desktop` instead — the desktop app
@@ -101,7 +116,7 @@ pnpm dsh plugin --profile web add /path/to/dsh-yizi-themes-0.5.9.tgz
 pnpm dsh web
 ```
 
-### Option 2: Build from source
+### Option 3: Build from source
 
 ```bash
 git clone https://github.com/laoduu/DeepSeek-Harness-yizi-themes.git
@@ -111,14 +126,21 @@ node prepare.mjs    # prepare.mjs resolves tsdown from the Harness checkout
 npm pack            # produces dsh-yizi-themes-<version>.tgz
 ```
 
-Then follow Option 1 steps 2–4.
+Then follow Option 2 steps 2–4.
 
-### ⚠️ Updating an existing install (same-version trap)
+### ⚠️ Updating an existing install
 
-Re-`add` of a tarball with the **same version** does nothing (pnpm says `Already up to date`).
+- **Installed from npm** (the profile saves a registry spec such as `dsh-yizi-themes@0.5.9`):
+  DSH's **Plugins** page can check for newer versions and update the plugin online
+  (`update: 'registry'`). From the CLI, install a newer version directly:
 
-- Version **changed**: a plain `add` works.
-- Version **unchanged**: remove first, then add:
+  ```bash
+  dsh plugin --profile web add dsh-yizi-themes@<newer-version>
+  ```
+
+- **Installed from a tgz / local file**: re-`add` of a tarball with the **same version**
+  does nothing (pnpm says `Already up to date`). A changed version can be `add`ed
+  directly; for an unchanged version, remove first, then add:
 
 ```bash
 pnpm dsh plugin --profile web remove dsh-yizi-themes

@@ -79,7 +79,20 @@
 > **前置条件**：Harness **≥ v0.1.2-alpha.1**（`dsh-client-store` 一代；含 0.2.0-rc.2 / 0.2.1-rc.2 / 0.2.1-rc.3 桌面版）。
 > 更老的 rc.5 / rc.8（客户端运行时仍为 `@deepseek-ai/dsh-client-runtime`）请用 0.3.x 版本。
 
-### 方式一：从 GitHub Release 下载 tgz（推荐）
+### 方式一：从 npm 安装（推荐）
+
+已发布到 [npm](https://www.npmjs.com/package/dsh-yizi-themes)（包名 `dsh-yizi-themes`）。用 `dsh` CLI 安装到你在用的 profile：
+
+```bash
+dsh plugin --profile web add dsh-yizi-themes@0.5.9
+```
+
+> 💡 **桌面版（DSH Desktop App）用户**：把 `--profile web` 换成 `--profile desktop`，
+> 安装到桌面版自己的 profile（`$DSH_HOME/profiles/desktop`）——web 与桌面版是两个独立 profile，互不相通。
+
+然后重启 `dsh web`（桌面版则完全退出并重新打开应用）。**从 npm 安装后，以后的版本可直接在 DSH 插件页检查并在线升级**，不必再手工下载 tgz（见下文）。
+
+### 方式二：从 GitHub Release 下载 tgz
 
 1. 下载 `dsh-yizi-themes-0.5.9.tgz` —— 在 [Releases 页面](https://github.com/laoduu/DeepSeek-Harness-yizi-themes/releases) 点击下载，或直接命令行拉取：
 
@@ -91,8 +104,7 @@ curl -L -o dsh-yizi-themes-0.5.9.tgz https://github.com/laoduu/DeepSeek-Harness-
 3. 安装：
 
 ```bash
-cd <你的 deepseek-harness 路径>
-pnpm dsh plugin --profile web add /path/to/dsh-yizi-themes-0.5.9.tgz
+dsh plugin --profile web add /path/to/dsh-yizi-themes-0.5.9.tgz
 ```
 
 > 💡 **桌面版（DSH Desktop App）用户**：把 `--profile web` 换成 `--profile desktop`，
@@ -104,7 +116,7 @@ pnpm dsh plugin --profile web add /path/to/dsh-yizi-themes-0.5.9.tgz
 pnpm dsh web
 ```
 
-### 方式二：从源码构建
+### 方式三：从源码构建
 
 ```bash
 # 克隆插件源码
@@ -116,14 +128,19 @@ node prepare.mjs
 npm pack          # 产出 dsh-yizi-themes-<version>.tgz
 ```
 
-然后按方式一的 2-4 步安装、重启。
+然后按方式二的 2-4 步安装、重启。
 
-### ⚠️ 更新已有安装（同版本陷阱）
+### ⚠️ 更新已有安装
 
-**同版本 tgz 内容变了，直接 `add` 不会更新**（pnpm 报 `Already up to date`）。
+- **从 npm 安装的**（profile 里保存的是注册表 spec，如 `dsh-yizi-themes@0.5.9`）：DSH 的
+  **插件**页可以直接检查并在线升级新版本（`update: 'registry'`）；也可以用 CLI 直接装新版本：
 
-- 版本号**变了**：直接 `add` 即可；
-- 版本号**没变**：必须先卸载再安装：
+  ```bash
+  dsh plugin --profile web add dsh-yizi-themes@<新版本号>
+  ```
+
+- **从 tgz / 本地文件安装的**：**同版本 tgz 内容变了，直接 `add` 不会更新**（pnpm 报
+  `Already up to date`）。版本号变了可直接 `add`；版本号没变时必须先卸载再安装：
 
 ```bash
 pnpm dsh plugin --profile web remove dsh-yizi-themes

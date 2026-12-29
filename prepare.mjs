@@ -7,21 +7,37 @@
 //   dist/client.js → Browser half (CJS self-contained, served as /plugins/<id>/client.js)
 //   dist/cordis.patch.yml → bundle patch
 // Note: dist/ intentionally has NO package.json — the root manifest is authoritative.
-import { mkdirSync, rmSync, copyFileSync, readdirSync, renameSync } from 'node:fs'
+import { existsSync, mkdirSync, rmSync, copyFileSync, readdirSync, renameSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
-import { requireTsdown } from './scripts/harness-resolve.mjs'
+import { resolveHarness } from './scripts/harness-resolve.mjs'
 
 // Resolve tsdown from a Harness checkout (it is not a dependency of this
 // package). The resolver checks $DSH_HARNESS, then ancestor and sibling
 // directories of the cwd — no machine-specific paths. Fail loudly with guidance.
-const require = createRequire(import.meta.url)
-const { entry: tsdownEntry } = requireTsdown()
-const { build } = require(tsdownEntry)
-
 const root = dirname(fileURLToPath(import.meta.url))
 const dist = resolve(root, 'dist')
+const required = ['dist/index.js', 'dist/client.js', 'dist/cordis.patch.yml']
+const found = resolveHarness()
+if (found === null) {
+  const missing = required.filter(file => !existsSync(resolve(root, file)))
+  if (missing.length > 0) {
+    console.error(
+      `dsh-yizi-themes: cannot build or publish without a Harness checkout (missing ${missing.join(', ')}).\n` +
+      'Set $DSH_HARNESS to the root of your DeepSeek Harness checkout (with dependencies installed),\n' +
+      'or place this plugin next to / inside that checkout so node_modules/tsdown resolves automatically.',
+    )
+    process.exit(1)
+  }
+  console.warn(
+    'dsh-yizi-themes: no Harness checkout with tsdown found; keeping the existing dist/ build.\n' +
+    'Set $DSH_HARNESS to rebuild dist/ from source.',
+  )
+  process.exit(0)
+}
+const require = createRequire(import.meta.url)
+const { build } = require(found.tsdown)
 
 rmSync(dist, { recursive: true, force: true })
 mkdirSync(dist, { recursive: true })

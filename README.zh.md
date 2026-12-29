@@ -84,7 +84,7 @@
 已发布到 [npm](https://www.npmjs.com/package/dsh-yizi-themes)（包名 `dsh-yizi-themes`）。用 `dsh` CLI 安装到你在用的 profile：
 
 ```bash
-dsh plugin --profile web add dsh-yizi-themes@0.5.9
+dsh plugin --profile web add dsh-yizi-themes@0.5.10
 ```
 
 > 💡 **桌面版（DSH Desktop App）用户**：把 `--profile web` 换成 `--profile desktop`，
@@ -94,17 +94,17 @@ dsh plugin --profile web add dsh-yizi-themes@0.5.9
 
 ### 方式二：从 GitHub Release 下载 tgz
 
-1. 下载 `dsh-yizi-themes-0.5.9.tgz` —— 在 [Releases 页面](https://github.com/laoduu/DeepSeek-Harness-yizi-themes/releases) 点击下载，或直接命令行拉取：
+1. 下载 `dsh-yizi-themes-0.5.10.tgz` —— 在 [Releases 页面](https://github.com/laoduu/DeepSeek-Harness-yizi-themes/releases) 点击下载，或直接命令行拉取：
 
 ```bash
-curl -L -o dsh-yizi-themes-0.5.9.tgz https://github.com/laoduu/DeepSeek-Harness-yizi-themes/releases/download/v0.5.9/dsh-yizi-themes-0.5.9.tgz
+curl -L -o dsh-yizi-themes-0.5.10.tgz https://github.com/laoduu/DeepSeek-Harness-yizi-themes/releases/download/v0.5.10/dsh-yizi-themes-0.5.10.tgz
 ```
 
 2. 停掉正在运行的 `dsh web`（Ctrl+C）；
 3. 安装：
 
 ```bash
-dsh plugin --profile web add /path/to/dsh-yizi-themes-0.5.9.tgz
+dsh plugin --profile web add /path/to/dsh-yizi-themes-0.5.10.tgz
 ```
 
 > 💡 **桌面版（DSH Desktop App）用户**：把 `--profile web` 换成 `--profile desktop`，
@@ -132,7 +132,7 @@ npm pack          # 产出 dsh-yizi-themes-<version>.tgz
 
 ### ⚠️ 更新已有安装
 
-- **从 npm 安装的**（profile 里保存的是注册表 spec，如 `dsh-yizi-themes@0.5.9`）：DSH 的
+- **从 npm 安装的**（profile 里保存的是注册表 spec，如 `dsh-yizi-themes@0.5.10`）：DSH 的
   **插件**页可以直接检查并在线升级新版本（`update: 'registry'`）；也可以用 CLI 直接装新版本：
 
   ```bash
@@ -271,7 +271,7 @@ pnpm dsh plugin --profile web remove dsh-yizi-themes
 
 **Q: 装上插件后 DeepSeek Harness Desktop 起不来？**
 0.4.0 及更早的客户端 bundle 仍 `require('@deepseek-ai/dsh-client-runtime/client')`，而该包在 `dsh-client-store` 一代已被**整包删除**——桌面版的 web 引导是"任一 entry 激活失败即整体中止"，所以应用直接黑屏/打不开。0.5.0 已改用本代平台模块（`@deepseek-ai/dsh-client-store`）并适配收窄后的 `ui-theme` schema。
-已经装坏、界面进不去时：命令行执行 `dsh plugin --profile desktop remove dsh-yizi-themes`（不需要打开界面），再完全退出并重启桌面版即可恢复；然后升级到当前发布版 0.5.9 重新安装。
+已经装坏、界面进不去时：命令行执行 `dsh plugin --profile desktop remove dsh-yizi-themes`（不需要打开界面），再完全退出并重启桌面版即可恢复；然后升级到当前发布版 0.5.10 重新安装。
 
 **Q: 装上插件后启动失败（`web boot: 1 entry did not activate` / `dsh-yizi-themes: failed`）？**
 0.5.6 起插件**不会再让启动失败**：apply 的每个阶段都隔离兜底、插槽注册幂等，被重复加载（热重载 / 组合重载）也照常工作。若仍看到该报错，说明装的是 0.5.5 及更早版本（旧包在启动早期抛错会中止整个客户端引导）——`remove` 后重装 0.5.6 即可。
@@ -293,7 +293,7 @@ pnpm dsh plugin --profile web remove dsh-yizi-themes
 0.3.x 起已适配。rc.8 把侧边栏品牌从单个 `BrandWordmark`（`viewBox="0 0 182 24"`）改成了官方品牌槽位（`sidebar.brand.mark` / `sidebar.brand.name` / `conversation.hero.brand.mark`）。插件改为注册这些槽位来渲染自定义 Logo / 字样 / 徽章 / 新会话标题——槽位是官方扩展面，**后续 Harness 升级只要保留槽位契约即可继续工作**；无槽位的旧核心自动回退到原 viewBox 注入路径。升级后若仍显示旧版，请先 `remove` 再 `add`（同版本内容变了 pnpm 会报 "Already up to date"）。
 
 **Q: Harness 升级到 v0.1.2-alpha.1 后，插件启动报 `dsh-client-runtime` missed the module table？**
-官方在新版移除了 `@deepseek-ai/dsh-client-runtime` 包，旧版插件（0.3.x）仍引用它导致加载失败。**升级到 0.4.0 及以上（当前发布版 0.5.9）**（已迁移到 `@deepseek-ai/dsh-client-store` / `@deepseek-ai/cordis`）。若你已安装 0.3.x，先 `remove` 再 `add` 最新版，并完全重启 `dsh web`（Ctrl+C 后重启）+ 浏览器强刷 Ctrl+Shift+R。
+官方在新版移除了 `@deepseek-ai/dsh-client-runtime` 包，旧版插件（0.3.x）仍引用它导致加载失败。**升级到 0.4.0 及以上（当前发布版 0.5.10）**（已迁移到 `@deepseek-ai/dsh-client-store` / `@deepseek-ai/cordis`）。若你已安装 0.3.x，先 `remove` 再 `add` 最新版，并完全重启 `dsh web`（Ctrl+C 后重启）+ 浏览器强刷 Ctrl+Shift+R。
 
 **Q: 想让 agent 帮我装插件？**
 把 [Agent 安装指引](docs/AGENT-SKILL.md) 交给 agent 即可。

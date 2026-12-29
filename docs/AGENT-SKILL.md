@@ -50,23 +50,23 @@ DeepSeek Harness 有两种形态，**一台电脑上可以同时存在、同时�
 
 **默认方式：从 npm 安装（支持在线升级）**
 
-包已发布到 npmjs：`dsh-yizi-themes`。当前版本 **0.5.9**，直接让 CLI 安装到目标 profile：
+包已发布到 npmjs：`dsh-yizi-themes`。当前版本 **0.5.10**，直接让 CLI 安装到目标 profile：
 
 ```bash
-dsh plugin --profile <desktop|web> add dsh-yizi-themes@0.5.9
+dsh plugin --profile <desktop|web> add dsh-yizi-themes@0.5.10
 ```
 
-通过 npm 安装后，profile 里保存的是注册表 spec（`dsh-yizi-themes@0.5.9`），DSH 插件页会显示「检查更新/更新」入口，可以直接在线升级到以后发布的新版本；发布新版只需在插件仓库里递增版本号并 `npm publish`。
+通过 npm 安装后，profile 里保存的是注册表 spec（`dsh-yizi-themes@0.5.10`），DSH 插件页会显示「检查更新/更新」入口，可以直接在线升级到以后发布的新版本。发布新版：递增 `package.json` 版本号并提交，打 tag `v<version>` 推送——GitHub Actions 的 `publish.yml` 会用 npm Trusted Publishing（OIDC）自动发布，无需任何 npm token。
 
 **备选：下载 GitHub Release 的 tgz（离线/无法访问 npm 时）**
 
-当前版本 **v0.5.9** 的准确下载地址：
+当前版本 **v0.5.10** 的准确下载地址：
 
 ```bash
-curl -L -o dsh-yizi-themes-0.5.9.tgz https://github.com/laoduu/DeepSeek-Harness-yizi-themes/releases/download/v0.5.9/dsh-yizi-themes-0.5.9.tgz
+curl -L -o dsh-yizi-themes-0.5.10.tgz https://github.com/laoduu/DeepSeek-Harness-yizi-themes/releases/download/v0.5.10/dsh-yizi-themes-0.5.10.tgz
 ```
 
-> ⚠️ **别凭记忆写版本号**：给用户的下载地址必须是 `v0.5.9`（本文件与 Release 同步）。如果用户要求更新版本，先去 npm / Releases 页面确认最新版本或 tag，再按第 73 行的固定 URL 格式拼出地址。
+> ⚠️ **别凭记忆写版本号**：给用户的下载地址必须是 `v0.5.10`（本文件与 Release 同步）。如果用户要求更新版本，先去 npm / Releases 页面确认最新版本或 tag，再按第 73 行的固定 URL 格式拼出地址。
 
 > **版本匹配**：0.5.x 面向 `dsh-client-store` / `configForms` 一代（Harness ≥ `v0.1.2-alpha.1`，含 `0.2.0-rc.2` / `0.2.1-rc.2` / `0.2.2-rc.1` / `0.3.0-rc.4` 桌面版）。**0.5.9 已在桌面版 `0.3.0-rc.4` 上实测安装与加载**（插件行激活、设置分区/图标注册、品牌槽位留空回落均正常），详见 [兼容说明](COMPAT-0.3.0-rc.4.md)。若用户的 Harness 更老（客户端运行时仍为 `@deepseek-ai/dsh-client-runtime`，例如 rc.5 / rc.8），请改用 **0.3.x**。若用户报 `dsh-client-runtime missed the module table`，说明 Harness 是新版而插件是旧版，装最新版（≥ 0.4.0）即可。
 新版本请在 [Releases 页面](https://github.com/laoduu/DeepSeek-Harness-yizi-themes/releases) 获取，URL 格式固定为：
@@ -164,7 +164,7 @@ grep -c "settingsScope" dist/client.js           # 期望 0
 
 | 现象 | 处理 |
 |---|---|
-| **装完后桌面版/网页端起不来（黑屏、无界面）** | 先看启动日志（桌面版：`%APPDATA%\@deepseek-ai\dsh-desktop\logs\crash-*-web-boot.log`）。若出现 `client-modules: require("<pkg>") missed the module table` + `web boot: 1 entry did not activate`，说明装的是**旧版插件**（≤0.4.0 依赖已删除的 `@deepseek-ai/dsh-client-runtime`）。**引导是全有或全无**，所以一个插件就能拖垮整个应用。处理：`dsh plugin --profile desktop remove dsh-yizi-themes`（纯命令行，不需要界面）→ 完全重启应用 → 改装当前发布版 0.5.9 |
+| **装完后桌面版/网页端起不来（黑屏、无界面）** | 先看启动日志（桌面版：`%APPDATA%\@deepseek-ai\dsh-desktop\logs\crash-*-web-boot.log`）。若出现 `client-modules: require("<pkg>") missed the module table` + `web boot: 1 entry did not activate`，说明装的是**旧版插件**（≤0.4.0 依赖已删除的 `@deepseek-ai/dsh-client-runtime`）。**引导是全有或全无**，所以一个插件就能拖垮整个应用。处理：`dsh plugin --profile desktop remove dsh-yizi-themes`（纯命令行，不需要界面）→ 完全重启应用 → 改装当前发布版 0.5.10 |
 | **装完能启动，但整个界面样式错乱 / 控件变形 / 主题点不动** | 0.5.6 已修同类问题（暗色配色推导里未声明的变量会让整张样式表不发射）。若仍出现：先确认版本 ≥ 0.5.6；仍不行就看浏览器 F12 → Application → Local Storage 里的 `dsh-yizi-themes:bootlog`（最近 60 条启动轨迹，含 `ok:` / `FAIL:` 阶段），把 `FAIL:` 行发回来即可定位 |
 | 装完界面没变化 | ① 装错 profile 了？确认用户用的是 desktop 还是 web；② 版本号没变要 remove → add；③ 是否完全重启 |
 | 主题切换没反应 | 看浏览器 F12 → Console 是否报 `runtime.setThemeId is not a function`（极旧构建）；升级到 0.5.0（插件自带风格主题实现，干净 Harness 开箱即用） |

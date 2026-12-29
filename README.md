@@ -80,7 +80,7 @@ A standard **Cordis plugin**: install with `dsh plugin` — no Harness source ch
 Published on [npm](https://www.npmjs.com/package/dsh-yizi-themes) as `dsh-yizi-themes`. Install it into the profile you use:
 
 ```bash
-dsh plugin --profile web add dsh-yizi-themes@0.5.9
+dsh plugin --profile web add dsh-yizi-themes@0.5.10
 ```
 
 > 💡 **DSH Desktop App users**: use `--profile desktop` instead — the desktop app
@@ -93,17 +93,17 @@ no need to download tarballs by hand (see below).
 
 ### Option 2: Download the tgz from GitHub Releases
 
-1. Download `dsh-yizi-themes-0.5.9.tgz` — from the [Releases page](https://github.com/laoduu/DeepSeek-Harness-yizi-themes/releases), or straight from the CLI:
+1. Download `dsh-yizi-themes-0.5.10.tgz` — from the [Releases page](https://github.com/laoduu/DeepSeek-Harness-yizi-themes/releases), or straight from the CLI:
 
 ```bash
-curl -L -o dsh-yizi-themes-0.5.9.tgz https://github.com/laoduu/DeepSeek-Harness-yizi-themes/releases/download/v0.5.9/dsh-yizi-themes-0.5.9.tgz
+curl -L -o dsh-yizi-themes-0.5.10.tgz https://github.com/laoduu/DeepSeek-Harness-yizi-themes/releases/download/v0.5.10/dsh-yizi-themes-0.5.10.tgz
 ```
 
 2. Stop the running `dsh web` (Ctrl+C);
 3. Install:
 
 ```bash
-dsh plugin --profile web add /path/to/dsh-yizi-themes-0.5.9.tgz
+dsh plugin --profile web add /path/to/dsh-yizi-themes-0.5.10.tgz
 ```
 
 > 💡 **DSH Desktop App users**: use `--profile desktop` instead — the desktop app
@@ -130,7 +130,7 @@ Then follow Option 2 steps 2–4.
 
 ### ⚠️ Updating an existing install
 
-- **Installed from npm** (the profile saves a registry spec such as `dsh-yizi-themes@0.5.9`):
+- **Installed from npm** (the profile saves a registry spec such as `dsh-yizi-themes@0.5.10`):
   DSH's **Plugins** page can check for newer versions and update the plugin online
   (`update: 'registry'`). From the CLI, install a newer version directly:
 
@@ -272,7 +272,7 @@ Old bug — upgrade to 0.2.2+.
 
 **Q: DeepSeek Harness Desktop won't start after installing the plugin?**
 Versions ≤ 0.4.0 still `require`d `@deepseek-ai/dsh-client-runtime/client`, and that package was **deleted** in the `dsh-client-store` generation. The desktop web bootstrap is all-or-nothing — one entry failing to activate aborts the whole client boot — so the app blank-screens. 0.5.0 moves to the current platform module (`@deepseek-ai/dsh-client-store`) and adapts to the narrowed `ui-theme` schema.
-If it is already broken and the UI won't open: run `dsh plugin --profile desktop remove dsh-yizi-themes` from a terminal (no GUI needed), fully quit and restart the desktop app, then install the current release (0.5.9).
+If it is already broken and the UI won't open: run `dsh plugin --profile desktop remove dsh-yizi-themes` from a terminal (no GUI needed), fully quit and restart the desktop app, then install the current release (0.5.10).
 Since 0.5.6 the plugin can no longer fail the boot at all: every apply stage is isolated and every slot registration is idempotent, so a second load (hot reload, composition reload) is harmless. A `web boot: 1 entry did not activate` / `dsh-yizi-themes: failed` line therefore means a build older than 0.5.6 — `remove` and reinstall.
 
 **Q: It starts but the whole UI is unstyled / controls are deformed / themes do nothing?**
@@ -291,7 +291,7 @@ Older builds registered the brand slots at the default priority 0, colliding wit
 Adapted since 0.3.x (starting 0.3.0). rc.8 replaced the sidebar's single `BrandWordmark` (`viewBox="0 0 182 24"`) with official brand slots (`sidebar.brand.mark` / `sidebar.brand.name` / `conversation.hero.brand.mark`). The plugin registers those slots to render the custom logo / wordmark / badge / new-session headline — the slots are the official extension surface, so **future Harness upgrades keep working as long as the slot contract survives**; cores without the slots fall back to the old viewBox injection path automatically. If a same-version reinstall is ignored ("Already up to date"), `remove` then `add`.
 
 **Q: After upgrading Harness to v0.1.2-alpha.1 the plugin fails with `dsh-client-runtime` missed the module table?**
-New Harness builds removed the `@deepseek-ai/dsh-client-runtime` package, which the old plugin (0.3.x) still references — hence the load failure. **Upgrade to 0.4.0 or later (current release 0.5.9)** (migrated to `@deepseek-ai/dsh-client-store` / `@deepseek-ai/cordis`). If you have 0.3.x installed, `remove` first, then `add` the latest release, fully restart `dsh web` (Ctrl+C) and hard-refresh the browser (Ctrl+Shift+R).
+New Harness builds removed the `@deepseek-ai/dsh-client-runtime` package, which the old plugin (0.3.x) still references — hence the load failure. **Upgrade to 0.4.0 or later (current release 0.5.10)** (migrated to `@deepseek-ai/dsh-client-store` / `@deepseek-ai/cordis`). If you have 0.3.x installed, `remove` first, then `add` the latest release, fully restart `dsh web` (Ctrl+C) and hard-refresh the browser (Ctrl+Shift+R).
 
 **Q: Want an agent to install it for you?**
 Hand the [Agent install guide](docs/AGENT-SKILL.md) to the agent.

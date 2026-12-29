@@ -1,5 +1,15 @@
 # 版本日志 / Changelog
 
+## 0.5.10 — 2026-12-30
+
+> 发布流程切换为 GitHub Actions + npm Trusted Publishing（OIDC）；运行时功能与 0.5.9 相同。
+
+### 发布与分发
+
+- **打 tag 自动发版**：新增 `.github/workflows/publish.yml`——推送 `v*` tag 时，GitHub Actions 检出钉住的 Harness 工具链（`dsh-v0.2.2-rc.1`），依次跑 typecheck、self-check、构建与热重载契约，然后执行 `npm publish`，并自动创建带 tgz 附件的 GitHub Release。tag 必须与 `package.json` 版本一致（`v<version>`）。
+- **Trusted Publishing（OIDC）**：npm 包设置中配置了受信任发布者（GitHub Actions → `laoduu/DeepSeek-Harness-yizi-themes` → `publish.yml`，允许 `npm publish`）。发布时由 GitHub OIDC 短期令牌认证，**无需在仓库或 GitHub Secrets 里保存任何 npm token**，npm 自动生成 provenance 溯源证明。
+- 文档中的安装命令与下载链接同步到 `0.5.10`。
+
 ## 0.5.9 — 2026-12-21
 
 > 合并上游 0.5.7 / 0.5.8 发布线与本地品牌槽位改造，版本号接续为 0.5.9（已打 tag `v0.5.9`）。

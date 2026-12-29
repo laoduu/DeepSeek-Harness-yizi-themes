@@ -18,7 +18,7 @@ on:
     tags: ['v*']
 
 permissions:
-  contents: read
+  contents: write # create the GitHub Release for the tag
   id-token: write # required for npm Trusted Publishing (OIDC)
 
 jobs:
@@ -88,3 +88,15 @@ jobs:
         env:
           DSH_HARNESS: ${{ github.workspace }}/.harness
         run: npm publish --access public
+
+      - name: Pack the release tarball
+        run: npm pack --ignore-scripts
+
+      - name: Create GitHub Release with the tarball
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          gh release create "${GITHUB_REF_NAME}" "dsh-yizi-themes-${version}.tgz" \
+            --title "${GITHUB_REF_NAME}" \
+            --generate-notes

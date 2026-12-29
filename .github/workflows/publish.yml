@@ -1,0 +1,90 @@
+name: Publish
+
+# Publishes the plugin to npm when a version tag (v*) is pushed.
+# Authentication uses npm Trusted Publishing (GitHub OIDC): no npm token is
+# stored in the repository or in GitHub secrets. See:
+# https://docs.npmjs.com/trusted-publishers/
+#
+# One-time npmjs.com setup for this package (Settings -> Trusted publishing):
+#   Publisher:          GitHub Actions
+#   Organization/user:  laoduu
+#   Repository:         DeepSeek-Harness-yizi-themes
+#   Workflow filename:  publish.yml
+#   Allowed actions:    Allow npm publish
+# The pushed tag must match package.json ("v<version>").
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  id-token: write # required for npm Trusted Publishing (OIDC)
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      # Same pinned Harness toolchain as ci.yml: tsdown, typescript and the
+      # @deepseek-ai/* platform packages are resolved from this checkout.
+      HARNESS_TAG: dsh-v0.2.2-rc.1
+    steps:
+      - name: Check out the plugin
+        uses: actions/checkout@v4
+
+      - name: Check out the Harness toolchain (pinned tag)
+        uses: actions/checkout@v4
+        with:
+          repository: deepseek-ai/deepseek-harness
+          ref: ${{ env.HARNESS_TAG }}
+          path: .harness
+          fetch-depth: 1
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.9
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+
+      - name: Install Harness dependencies
+        working-directory: .harness
+        run: pnpm install --frozen-lockfile --prefer-offline
+
+      - name: Verify tag matches package.json version
+        shell: bash
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match package.json version v${version}"
+            exit 1
+          fi
+          echo "Publishing dsh-yizi-themes@${version}"
+
+      - name: Typecheck
+        env:
+          DSH_HARNESS: ${{ github.workspace }}/.harness
+        run: node scripts/typecheck.mjs
+
+      - name: Self-check
+        env:
+          DSH_HARNESS: ${{ github.workspace }}/.harness
+        run: node scripts/self-check.mjs
+
+      - name: Build
+        env:
+          DSH_HARNESS: ${{ github.workspace }}/.harness
+        run: node prepare.mjs
+
+      - name: Hot-reload / double-apply contract
+        run: node scripts/hot-reload-check.mjs
+
+      - name: Publish to npm (Trusted Publishing / OIDC)
+        env:
+          DSH_HARNESS: ${{ github.workspace }}/.harness
+        run: npm publish --access public
